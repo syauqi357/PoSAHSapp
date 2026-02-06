@@ -8,7 +8,7 @@ data class TransactionState(
         get() = cartItems.sumOf { it.subtotal }
 
     val change: Long
-        get() = if (paidAmount >= total) paidAmount - total else 0L
+        get() = paidAmount - total
 
     val isPaymentComplete: Boolean
         get() = paidAmount >= total && cartItems.isNotEmpty()

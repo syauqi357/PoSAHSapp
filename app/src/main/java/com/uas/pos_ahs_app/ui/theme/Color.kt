@@ -7,6 +7,7 @@ val Blue10 = Color(0xFF001F33)
 val Blue20 = Color(0xFF003D66)
 val Blue30 = Color(0xFF005C99)
 val Blue40 = Color(0xFF0078CC)
+val Blue60 = Color(0xFF4DA3E0)
 val Blue80 = Color(0xFF99D1FF)
 val Blue90 = Color(0xFFCCE8FF)
 
@@ -36,6 +37,7 @@ val Red90 = Color(0xFFFFCCCC)
 
 // Neutral
 val Grey10 = Color(0xFF1A1C1E)
+val Grey15 = Color(0xFF222527)
 val Grey20 = Color(0xFF2F3133)
 val Grey90 = Color(0xFFE2E2E5)
 val Grey95 = Color(0xFFF1F1F4)

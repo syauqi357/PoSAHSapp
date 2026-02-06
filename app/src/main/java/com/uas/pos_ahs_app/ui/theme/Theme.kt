@@ -37,28 +37,30 @@ private val LightColorScheme = lightColorScheme(
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Blue80,
-    onPrimary = Blue20,
-    primaryContainer = Blue30,
-    onPrimaryContainer = Blue90,
-    secondary = BlueGrey80,
-    onSecondary = BlueGrey20,
-    secondaryContainer = BlueGrey30,
-    onSecondaryContainer = BlueGrey90,
-    tertiary = Cyan80,
-    onTertiary = Cyan20,
-    tertiaryContainer = Cyan30,
-    onTertiaryContainer = Cyan90,
+    primary = Blue40,
+    onPrimary = Grey99,
+    primaryContainer = Blue20,
+    onPrimaryContainer = Blue80,
+    secondary = BlueGrey40,
+    onSecondary = Grey99,
+    secondaryContainer = BlueGrey20,
+    onSecondaryContainer = BlueGrey80,
+    tertiary = Cyan40,
+    onTertiary = Grey99,
+    tertiaryContainer = Cyan20,
+    onTertiaryContainer = Cyan80,
     error = Red80,
     onError = Red20,
-    errorContainer = Red30,
-    onErrorContainer = Red90,
+    errorContainer = Red20,
+    onErrorContainer = Red80,
     background = Grey10,
     onBackground = Grey90,
-    surface = Grey10,
+    surface = Grey15,
     onSurface = Grey90,
     surfaceVariant = Grey20,
-    onSurfaceVariant = BlueGrey80
+    onSurfaceVariant = BlueGrey80,
+    inverseSurface = Grey90,
+    inverseOnSurface = Grey10
 )
 
 @Composable
@@ -73,7 +75,7 @@ fun PosAhsTheme(
         SideEffect {
             val window = (view.context as Activity).window
             window.statusBarColor = colorScheme.primary.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
         }
     }
 

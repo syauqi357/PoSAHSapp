@@ -111,13 +111,6 @@ fun PosScreen(
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
-                    IconButton(onClick = { showAddProduct = true }) {
-                        Icon(
-                            Icons.Default.AddCircle,
-                            contentDescription = "Add Product",
-                            tint = MaterialTheme.colorScheme.onPrimary
-                        )
-                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -126,22 +119,34 @@ fun PosScreen(
             )
         },
         floatingActionButton = {
-            BadgedBox(
-                badge = {
-                    if (transactionState.itemCount > 0) {
-                        Badge(
-                            containerColor = MaterialTheme.colorScheme.error
-                        ) {
-                            Text(transactionState.itemCount.toString())
-                        }
-                    }
-                }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 FloatingActionButton(
-                    onClick = { showCart = true },
-                    containerColor = MaterialTheme.colorScheme.primary
+                    onClick = { showAddProduct = true },
+                    containerColor = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface
                 ) {
-                    Icon(Icons.Default.ShoppingCart, contentDescription = "Cart")
+                    Icon(Icons.Default.Add, contentDescription = "Add Product")
+                }
+                BadgedBox(
+                    badge = {
+                        if (transactionState.itemCount > 0) {
+                            Badge(
+                                containerColor = MaterialTheme.colorScheme.error
+                            ) {
+                                Text(transactionState.itemCount.toString())
+                            }
+                        }
+                    }
+                ) {
+                    FloatingActionButton(
+                        onClick = { showCart = true },
+                        containerColor = MaterialTheme.colorScheme.primary
+                    ) {
+                        Icon(Icons.Default.ShoppingCart, contentDescription = "Cart")
+                    }
                 }
             }
         }
@@ -308,7 +313,7 @@ fun ProductCard(
             containerColor = MaterialTheme.colorScheme.surface
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(8.dp)
     ) {
         Column(
             modifier = Modifier
@@ -434,7 +439,7 @@ fun CartBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(8.dp)
                 ) {
                     Text("Proceed to Checkout", style = MaterialTheme.typography.titleMedium)
                 }
@@ -455,7 +460,7 @@ fun CartItemRow(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         ),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(8.dp)
     ) {
         Row(
             modifier = Modifier

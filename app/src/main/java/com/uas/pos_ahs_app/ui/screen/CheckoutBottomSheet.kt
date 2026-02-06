@@ -65,7 +65,7 @@ fun CheckoutBottomSheet(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Column(
                     modifier = Modifier
@@ -127,7 +127,7 @@ fun CheckoutBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -165,15 +165,17 @@ fun CheckoutBottomSheet(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Change Display
+            val isShort = state.change < 0
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
-                    containerColor = if (state.isPaymentComplete)
-                        MaterialTheme.colorScheme.tertiaryContainer
-                    else
-                        MaterialTheme.colorScheme.surfaceVariant
+                    containerColor = when {
+                        state.isPaymentComplete -> MaterialTheme.colorScheme.tertiaryContainer
+                        isShort -> MaterialTheme.colorScheme.errorContainer
+                        else -> MaterialTheme.colorScheme.surfaceVariant
+                    }
                 ),
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Row(
                     modifier = Modifier
@@ -182,17 +184,18 @@ fun CheckoutBottomSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        "Change",
+                        if (isShort) "Insufficient" else "Change",
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
-                        formatRupiah(state.change),
+                        if (isShort) "-${formatRupiah(-state.change)}" else formatRupiah(state.change),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = if (state.isPaymentComplete)
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant
+                        color = when {
+                            state.isPaymentComplete -> MaterialTheme.colorScheme.onTertiaryContainer
+                            isShort -> MaterialTheme.colorScheme.error
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                     )
                 }
             }
@@ -206,7 +209,7 @@ fun CheckoutBottomSheet(
                     .fillMaxWidth()
                     .height(56.dp),
                 enabled = state.isPaymentComplete,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
                     "Complete Transaction",
