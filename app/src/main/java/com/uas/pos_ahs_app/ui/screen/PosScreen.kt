@@ -44,16 +44,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +75,7 @@ import com.uas.pos_ahs_app.data.entity.Transaction
 import com.uas.pos_ahs_app.ui.state.CartItem
 import com.uas.pos_ahs_app.ui.state.TransactionState
 import com.uas.pos_ahs_app.ui.viewmodel.PosViewModel
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
@@ -95,14 +101,27 @@ fun PosScreen(
     var productToDelete by remember { mutableStateOf<Product?>(null) }
     var productOptionsTarget by remember { mutableStateOf<Product?>(null) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
     // Handle checkout success
-    if (checkoutSuccess != null) {
-        showCart = false
-        showCheckout = false
-        viewModel.clearCheckoutSuccess()
+    LaunchedEffect(checkoutSuccess) {
+        if (checkoutSuccess != null) {
+            showCart = false
+            showCheckout = false
+            val result = snackbarHostState.showSnackbar(
+                message = "Transaksi berhasil disimpan!",
+                actionLabel = "Lihat Transaksi"
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                showHistory = true
+            }
+            viewModel.clearCheckoutSuccess()
+        }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("AHS Syarif Makmur PoS", fontWeight = FontWeight.Bold) },
@@ -480,10 +499,13 @@ fun CartItemRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
                     text = item.product.name,
                     style = MaterialTheme.typography.titleMedium
@@ -493,12 +515,21 @@ fun CartItemRow(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Text(
-                    text = formatRupiah(item.subtotal),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Box(
+                    modifier = Modifier
+                        .background(
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = formatRupiah(item.subtotal),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {

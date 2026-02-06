@@ -1,5 +1,7 @@
 package com.uas.pos_ahs_app.data.repository
 
+import androidx.room.withTransaction
+import com.uas.pos_ahs_app.data.AppDatabase
 import com.uas.pos_ahs_app.data.dao.ProductDao
 import com.uas.pos_ahs_app.data.dao.TransactionDao
 import com.uas.pos_ahs_app.data.dao.TransactionItemDao
@@ -12,6 +14,7 @@ import javax.inject.Singleton
 
 @Singleton
 class PosRepository @Inject constructor(
+    private val db: AppDatabase,
     private val productDao: ProductDao,
     private val transactionDao: TransactionDao,
     private val transactionItemDao: TransactionItemDao
@@ -39,18 +42,20 @@ class PosRepository @Inject constructor(
         customerName: String,
         items: List<TransactionItem>
     ): Long {
-        val transaction = Transaction(
-            totalAmount = totalAmount,
-            paidAmount = paidAmount,
-            changeAmount = changeAmount,
-            customerName = customerName
-        )
-        val transactionId = transactionDao.insert(transaction)
+        return db.withTransaction {
+            val transaction = Transaction(
+                totalAmount = totalAmount,
+                paidAmount = paidAmount,
+                changeAmount = changeAmount,
+                customerName = customerName
+            )
+            val transactionId = transactionDao.insert(transaction)
 
-        val itemsWithTransactionId = items.map { it.copy(transactionId = transactionId) }
-        transactionItemDao.insertAll(itemsWithTransactionId)
+            val itemsWithTransactionId = items.map { it.copy(transactionId = transactionId) }
+            transactionItemDao.insertAll(itemsWithTransactionId)
 
-        return transactionId
+            transactionId
+        }
     }
 
     suspend fun deleteTransaction(transactionId: Long) {
