@@ -36,10 +36,12 @@ fun CheckoutBottomSheet(
     state: TransactionState,
     onDismiss: () -> Unit,
     onPaidAmountChange: (Long) -> Unit,
+    onCustomerNameChange: (String) -> Unit,
     onConfirm: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var paidText by remember { mutableStateOf(if (state.paidAmount > 0) state.paidAmount.toString() else "") }
+    var customerNameText by remember { mutableStateOf(state.customerName) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -57,7 +59,22 @@ fun CheckoutBottomSheet(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Customer Name Input
+            OutlinedTextField(
+                value = customerNameText,
+                onValueChange = { input ->
+                    customerNameText = input
+                    onCustomerNameChange(input)
+                },
+                label = { Text("Nama Pelanggan") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(8.dp)
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Summary Card
             Card(
@@ -73,7 +90,7 @@ fun CheckoutBottomSheet(
                         .padding(16.dp)
                 ) {
                     Text(
-                        "ringkasan pesanan",
+                        "Ringkasan Pesanan",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )

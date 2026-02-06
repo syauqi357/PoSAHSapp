@@ -10,5 +10,6 @@ data class Transaction(
     val timestamp: Long = System.currentTimeMillis(),
     val totalAmount: Long,
     val paidAmount: Long,
-    val changeAmount: Long
+    val changeAmount: Long,
+    val customerName: String = ""
 )

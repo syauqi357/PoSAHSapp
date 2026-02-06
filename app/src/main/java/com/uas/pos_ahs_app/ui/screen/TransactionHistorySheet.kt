@@ -126,6 +126,17 @@ fun TransactionCard(
                 .fillMaxWidth()
                 .padding(16.dp)
         ) {
+            // Customer name
+            if (transaction.customerName.isNotBlank()) {
+                Text(
+                    text = transaction.customerName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
             // Header row with date and expand icon
             Row(
                 modifier = Modifier.fillMaxWidth(),

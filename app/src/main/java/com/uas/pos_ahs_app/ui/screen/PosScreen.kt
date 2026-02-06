@@ -206,6 +206,7 @@ fun PosScreen(
             state = transactionState,
             onDismiss = { showCheckout = false },
             onPaidAmountChange = { viewModel.setPaidAmount(it) },
+            onCustomerNameChange = { viewModel.setCustomerName(it) },
             onConfirm = { viewModel.checkout() }
         )
     }

@@ -36,12 +36,14 @@ class PosRepository @Inject constructor(
         totalAmount: Long,
         paidAmount: Long,
         changeAmount: Long,
+        customerName: String,
         items: List<TransactionItem>
     ): Long {
         val transaction = Transaction(
             totalAmount = totalAmount,
             paidAmount = paidAmount,
-            changeAmount = changeAmount
+            changeAmount = changeAmount,
+            customerName = customerName
         )
         val transactionId = transactionDao.insert(transaction)
 

@@ -94,6 +94,12 @@ class PosViewModel @Inject constructor(
         }
     }
 
+    fun setCustomerName(name: String) {
+        _transactionState.update { state ->
+            state.copy(customerName = name)
+        }
+    }
+
     fun checkout() {
         val state = _transactionState.value
         if (!state.isPaymentComplete) return
@@ -113,6 +119,7 @@ class PosViewModel @Inject constructor(
                 totalAmount = state.total,
                 paidAmount = state.paidAmount,
                 changeAmount = state.change,
+                customerName = state.customerName,
                 items = items
             )
 
