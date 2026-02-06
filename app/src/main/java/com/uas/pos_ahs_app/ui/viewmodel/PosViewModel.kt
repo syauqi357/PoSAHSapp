@@ -164,4 +164,10 @@ class PosViewModel @Inject constructor(
     fun getTransactionItems(transactionId: Long): Flow<List<TransactionItem>> {
         return repository.getTransactionItems(transactionId)
     }
+
+    fun deleteTransaction(transactionId: Long) {
+        viewModelScope.launch {
+            repository.deleteTransaction(transactionId)
+        }
+    }
 }

@@ -53,6 +53,10 @@ class PosRepository @Inject constructor(
         return transactionId
     }
 
+    suspend fun deleteTransaction(transactionId: Long) {
+        transactionDao.deleteById(transactionId)
+    }
+
     // Transaction Items
     fun getTransactionItems(transactionId: Long): Flow<List<TransactionItem>> =
         transactionItemDao.getItemsByTransactionId(transactionId)

@@ -66,11 +66,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.uas.pos_ahs_app.data.entity.Product
+import com.uas.pos_ahs_app.data.entity.Transaction
 import com.uas.pos_ahs_app.ui.state.CartItem
 import com.uas.pos_ahs_app.ui.state.TransactionState
 import com.uas.pos_ahs_app.ui.viewmodel.PosViewModel
 import java.text.NumberFormat
+import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -151,35 +154,46 @@ fun PosScreen(
             }
         }
     ) { padding ->
-        if (products.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "tidak ada produk yang tersedia.\ntambahkan barang untuk memulai.",
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(products, key = { it.id }) { product ->
-                    ProductCard(
-                        product = product,
-                        onClick = { viewModel.addToCart(product) },
-                        onLongClick = { productOptionsTarget = product }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            TodayIncomeCard(
+                transactions = transactions,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+            )
+
+            if (products.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "tidak ada produk yang tersedia.\ntambahkan barang untuk memulai.",
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .weight(1f),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(products, key = { it.id }) { product ->
+                        ProductCard(
+                            product = product,
+                            onClick = { viewModel.addToCart(product) },
+                            onLongClick = { productOptionsTarget = product }
+                        )
+                    }
                 }
             }
         }
@@ -619,6 +633,76 @@ fun EditProductDialog(
             }
         }
     )
+}
+
+@Composable
+fun TodayIncomeCard(
+    transactions: List<Transaction>,
+    modifier: Modifier = Modifier
+) {
+    val wib = remember { TimeZone.getTimeZone("Asia/Jakarta") }
+    val todayStart = remember {
+        val cal = Calendar.getInstance(wib)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        cal.timeInMillis
+    }
+
+    val todayTransactions = remember(transactions, todayStart) {
+        transactions.filter { it.timestamp >= todayStart }
+    }
+    val todayIncome = remember(todayTransactions) {
+        todayTransactions.sumOf { it.totalAmount }
+    }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ),
+        shape = RoundedCornerShape(13.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Pendapatan Hari Ini",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                )
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                    ),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "${todayTransactions.size} transaksi",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = formatRupiah(todayIncome),
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primaryContainer
+            )
+        }
+    }
 }
 
 fun formatRupiah(amount: Long): String {
