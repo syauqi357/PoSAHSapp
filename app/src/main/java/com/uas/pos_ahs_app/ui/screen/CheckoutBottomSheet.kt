@@ -73,7 +73,7 @@ fun CheckoutBottomSheet(
                         .padding(16.dp)
                 ) {
                     Text(
-                        "Order Summary",
+                        "ringkasan pesanan",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
@@ -83,11 +83,11 @@ fun CheckoutBottomSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Items",
+                            "barang",
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            "${state.itemCount} items",
+                            "${state.itemCount} barang",
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
@@ -122,7 +122,7 @@ fun CheckoutBottomSheet(
                     paidText = filtered
                     onPaidAmountChange(filtered.toLongOrNull() ?: 0L)
                 },
-                label = { Text("Paid Amount") },
+                label = { Text("Jumlah yang Dibayar") },
                 prefix = { Text("Rp ") },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -184,7 +184,7 @@ fun CheckoutBottomSheet(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        if (isShort) "Insufficient" else "Change",
+                        if (isShort) "kurang" else "kembalian",
                         style = MaterialTheme.typography.titleMedium
                     )
                     Text(
@@ -212,7 +212,7 @@ fun CheckoutBottomSheet(
                 shape = RoundedCornerShape(8.dp)
             ) {
                 Text(
-                    "Complete Transaction",
+                    "selesaikan transaksi",
                     style = MaterialTheme.typography.titleMedium
                 )
             }

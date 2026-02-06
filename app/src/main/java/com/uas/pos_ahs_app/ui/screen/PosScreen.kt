@@ -102,12 +102,12 @@ fun PosScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("POS AHS", fontWeight = FontWeight.Bold) },
+                title = { Text("AHS Syarif Makmur PoS", fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = { showHistory = true }) {
                         Icon(
                             Icons.Default.History,
-                            contentDescription = "Transaction History",
+                            contentDescription = "histori transaksi",
                             tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
@@ -128,7 +128,7 @@ fun PosScreen(
                     containerColor = MaterialTheme.colorScheme.inverseSurface,
                     contentColor = MaterialTheme.colorScheme.inverseOnSurface
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Product")
+                    Icon(Icons.Default.Add, contentDescription = "tambah produk")
                 }
                 BadgedBox(
                     badge = {
@@ -145,7 +145,7 @@ fun PosScreen(
                         onClick = { showCart = true },
                         containerColor = MaterialTheme.colorScheme.primary
                     ) {
-                        Icon(Icons.Default.ShoppingCart, contentDescription = "Cart")
+                        Icon(Icons.Default.ShoppingCart, contentDescription = "keranjang")
                     }
                 }
             }
@@ -159,7 +159,7 @@ fun PosScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "No products available.\nAdd products to get started.",
+                    "tidak ada produk yang tersedia.\ntambahkan barang untuk memulai.",
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -226,7 +226,7 @@ fun PosScreen(
         AlertDialog(
             onDismissRequest = { productOptionsTarget = null },
             title = { Text(product.name) },
-            text = { Text("What do you want to do with this product?") },
+            text = { Text("Apa yang ingin Anda lakukan dengan produk ini??") },
             confirmButton = {
                 Button(onClick = {
                     productOptionsTarget = null
@@ -244,7 +244,7 @@ fun PosScreen(
                 }) {
                     Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                    Text("hapus", color = MaterialTheme.colorScheme.error)
                 }
             }
         )
@@ -266,19 +266,19 @@ fun PosScreen(
     productToDelete?.let { product ->
         AlertDialog(
             onDismissRequest = { productToDelete = null },
-            title = { Text("Delete Product") },
-            text = { Text("Are you sure you want to delete \"${product.name}\"?") },
+            title = { Text("hapus produk") },
+            text = { Text("Apakah Anda yakin ingin menghapus? \"${product.name}\"?") },
             confirmButton = {
                 Button(onClick = {
                     viewModel.deleteProduct(product)
                     productToDelete = null
                 }) {
-                    Text("Delete")
+                    Text("hapus")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { productToDelete = null }) {
-                    Text("Cancel")
+                    Text("batal")
                 }
             }
         )
@@ -376,7 +376,7 @@ fun CartBottomSheet(
                 .padding(bottom = 32.dp)
         ) {
             Text(
-                text = "Cart",
+                text = "keranjang",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -390,7 +390,7 @@ fun CartBottomSheet(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        "Cart is empty",
+                        "keranjang kosong",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -441,7 +441,7 @@ fun CartBottomSheet(
                         .height(56.dp),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text("Proceed to Checkout", style = MaterialTheme.typography.titleMedium)
+                    Text("Lanjutkan ke Pembayaran", style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -490,7 +490,7 @@ fun CartItemRow(
                 IconButton(onClick = onRemove) {
                     Icon(
                         Icons.Default.Remove,
-                        contentDescription = "Remove",
+                        contentDescription = "Menghapus",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -503,14 +503,14 @@ fun CartItemRow(
                 IconButton(onClick = onAdd) {
                     Icon(
                         Icons.Default.Add,
-                        contentDescription = "Add",
+                        contentDescription = "menambahkan",
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = "hapus",
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -529,20 +529,20 @@ fun AddProductDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add Product") },
+        title = { Text("tambahkan produk") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Product Name") },
+                    label = { Text("nama produk") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it.filter { c -> c.isDigit() } },
-                    label = { Text("Price (Rp)") },
+                    label = { Text("harga (Rp)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -558,12 +558,12 @@ fun AddProductDialog(
                     }
                 }
             ) {
-                Text("Add")
+                Text("tambahkan")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("batal")
             }
         }
     )
@@ -580,20 +580,20 @@ fun EditProductDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit Product") },
+        title = { Text("edit produk") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Product Name") },
+                    label = { Text("nama produk") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = priceText,
                     onValueChange = { priceText = it.filter { c -> c.isDigit() } },
-                    label = { Text("Price (Rp)") },
+                    label = { Text("harga (Rp)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -609,12 +609,12 @@ fun EditProductDialog(
                     }
                 }
             ) {
-                Text("Save")
+                Text("simpan")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("batal")
             }
         }
     )
