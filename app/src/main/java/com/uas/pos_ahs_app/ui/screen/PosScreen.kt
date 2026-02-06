@@ -1,7 +1,8 @@
 package com.uas.pos_ahs_app.ui.screen
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +27,13 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,8 +42,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -52,8 +59,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.uas.pos_ahs_app.data.entity.Product
@@ -72,8 +81,16 @@ fun PosScreen(
     val transactionState by viewModel.transactionState.collectAsState()
     val checkoutSuccess by viewModel.checkoutSuccess.collectAsState()
 
+    val allProducts by viewModel.allProducts.collectAsState()
+    val transactions by viewModel.transactions.collectAsState()
+
     var showCart by remember { mutableStateOf(false) }
     var showCheckout by remember { mutableStateOf(false) }
+    var showAddProduct by remember { mutableStateOf(false) }
+    var showHistory by remember { mutableStateOf(false) }
+    var productToEdit by remember { mutableStateOf<Product?>(null) }
+    var productToDelete by remember { mutableStateOf<Product?>(null) }
+    var productOptionsTarget by remember { mutableStateOf<Product?>(null) }
 
     // Handle checkout success
     if (checkoutSuccess != null) {
@@ -86,6 +103,22 @@ fun PosScreen(
         topBar = {
             TopAppBar(
                 title = { Text("POS AHS", fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = { showHistory = true }) {
+                        Icon(
+                            Icons.Default.History,
+                            contentDescription = "Transaction History",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                    IconButton(onClick = { showAddProduct = true }) {
+                        Icon(
+                            Icons.Default.AddCircle,
+                            contentDescription = "Add Product",
+                            tint = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -139,7 +172,8 @@ fun PosScreen(
                 items(products, key = { it.id }) { product ->
                     ProductCard(
                         product = product,
-                        onClick = { viewModel.addToCart(product) }
+                        onClick = { viewModel.addToCart(product) },
+                        onLongClick = { productOptionsTarget = product }
                     )
                 }
             }
@@ -170,17 +204,106 @@ fun PosScreen(
             onConfirm = { viewModel.checkout() }
         )
     }
+
+    // Add Product Dialog
+    if (showAddProduct) {
+        AddProductDialog(
+            onDismiss = { showAddProduct = false },
+            onConfirm = { name, price ->
+                viewModel.addProduct(name, price)
+                showAddProduct = false
+            }
+        )
+    }
+
+    // Product Options Dialog (long press)
+    productOptionsTarget?.let { product ->
+        AlertDialog(
+            onDismissRequest = { productOptionsTarget = null },
+            title = { Text(product.name) },
+            text = { Text("What do you want to do with this product?") },
+            confirmButton = {
+                Button(onClick = {
+                    productOptionsTarget = null
+                    productToEdit = product
+                }) {
+                    Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Edit")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    productOptionsTarget = null
+                    productToDelete = product
+                }) {
+                    Icon(Icons.Default.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        )
+    }
+
+    // Edit Product Dialog
+    productToEdit?.let { product ->
+        EditProductDialog(
+            product = product,
+            onDismiss = { productToEdit = null },
+            onConfirm = { updated ->
+                viewModel.editProduct(updated)
+                productToEdit = null
+            }
+        )
+    }
+
+    // Delete Confirmation Dialog
+    productToDelete?.let { product ->
+        AlertDialog(
+            onDismissRequest = { productToDelete = null },
+            title = { Text("Delete Product") },
+            text = { Text("Are you sure you want to delete \"${product.name}\"?") },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.deleteProduct(product)
+                    productToDelete = null
+                }) {
+                    Text("Delete")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { productToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Transaction History
+    if (showHistory) {
+        TransactionHistorySheet(
+            viewModel = viewModel,
+            transactions = transactions,
+            allProducts = allProducts,
+            onDismiss = { showHistory = false }
+        )
+    }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProductCard(
     product: Product,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit = {}
 ) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            ),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
@@ -389,6 +512,107 @@ fun CartItemRow(
             }
         }
     }
+}
+
+@Composable
+fun AddProductDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (name: String, price: Long) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var priceText by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Add Product") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Product Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = priceText,
+                    onValueChange = { priceText = it.filter { c -> c.isDigit() } },
+                    label = { Text("Price (Rp)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val price = priceText.toLongOrNull()
+                    if (name.isNotBlank() && price != null && price > 0) {
+                        onConfirm(name.trim(), price)
+                    }
+                }
+            ) {
+                Text("Add")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+@Composable
+fun EditProductDialog(
+    product: Product,
+    onDismiss: () -> Unit,
+    onConfirm: (Product) -> Unit
+) {
+    var name by remember { mutableStateOf(product.name) }
+    var priceText by remember { mutableStateOf(product.price.toString()) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Edit Product") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Product Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = priceText,
+                    onValueChange = { priceText = it.filter { c -> c.isDigit() } },
+                    label = { Text("Price (Rp)") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val price = priceText.toLongOrNull()
+                    if (name.isNotBlank() && price != null && price > 0) {
+                        onConfirm(product.copy(name = name.trim(), price = price))
+                    }
+                }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
 }
 
 fun formatRupiah(amount: Long): String {

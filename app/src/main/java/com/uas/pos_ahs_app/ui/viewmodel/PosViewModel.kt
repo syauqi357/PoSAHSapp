@@ -3,11 +3,13 @@ package com.uas.pos_ahs_app.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uas.pos_ahs_app.data.entity.Product
+import com.uas.pos_ahs_app.data.entity.Transaction
 import com.uas.pos_ahs_app.data.entity.TransactionItem
 import com.uas.pos_ahs_app.data.repository.PosRepository
 import com.uas.pos_ahs_app.ui.state.CartItem
 import com.uas.pos_ahs_app.ui.state.TransactionState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -131,5 +133,28 @@ class PosViewModel @Inject constructor(
         viewModelScope.launch {
             repository.insertProduct(Product(name = name, price = price))
         }
+    }
+
+    fun editProduct(product: Product) {
+        viewModelScope.launch {
+            repository.updateProduct(product)
+        }
+    }
+
+    fun deleteProduct(product: Product) {
+        viewModelScope.launch {
+            repository.setProductActive(product.id, false)
+        }
+    }
+
+    // Transaction History
+    val allProducts: StateFlow<List<Product>> = repository.getAllProducts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val transactions: StateFlow<List<Transaction>> = repository.getAllTransactions()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun getTransactionItems(transactionId: Long): Flow<List<TransactionItem>> {
+        return repository.getTransactionItems(transactionId)
     }
 }
